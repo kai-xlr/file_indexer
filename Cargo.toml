@@ -1,0 +1,8 @@
+[package]
+name = "file_indexer"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+ignore = "0.4.25"
+thiserror = "1.0"
