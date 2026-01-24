@@ -12,4 +12,7 @@ pub enum IndexerError {
 
     #[error("Index error: {0}")]
     IndexError(String),
+
+    #[error("Serialization error: {0}")]
+    Serde(#[from] serde_json::Error),
 }

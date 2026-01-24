@@ -1,23 +1,35 @@
-use file_indexer::error::Result;
-use file_indexer::indexer::Indexer;
+use clap::Parser;
+use file_indexer::{cli::Cli, error::Result, indexer::Indexer};
+use std::path::PathBuf;
 
 fn main() -> Result<()> {
-    let root = std::env::args().nth(1).unwrap_or_else(|| ".".to_string());
-    let indexer = Indexer::new();
-    let files = indexer.index(root)?;
+    let cli = Cli::parse();
 
-    println!("Indexed {} files", files.len());
-    println!("{}", "=".repeat(60));
+    let root = cli.path.unwrap_or_else(|| PathBuf::from("."));
 
-    for file in files {
-        let hidden = if file.is_hidden { " [hidden]" } else { "" };
-        let executable = if file.is_executable { " [exec]" } else { "" };
-        let modified = file
-            .modified
-            .map(|t| format!(" (modified: {:?})", t))
-            .unwrap_or_default();
+    let mut indexer = Indexer::new();
+    if cli.hidden {
+        indexer = indexer.with_hidden(true);
+    }
+    if let Some(depth) = cli.max_depth {
+        indexer = indexer.with_max_depth(depth);
+    }
+    if cli.follow_symlinks {
+        indexer = indexer.with_follow_symlinks(true);
+    }
 
-        println!("{}{}{}{}", file, hidden, executable, modified);
+    let files = indexer.index(&root)?;
+
+    match cli.format {
+        file_indexer::cli::OutputFormat::Text => {
+            println!("Indexed {} files", files.len());
+            for file in files {
+                println!("{}", file);
+            }
+        }
+        file_indexer::cli::OutputFormat::Json => {
+            println!("{}", serde_json::to_string(&files)?);
+        }
     }
 
     Ok(())
