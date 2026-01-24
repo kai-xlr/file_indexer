@@ -1,51 +1,24 @@
-use std::fs;
-use std::path::{Path, PathBuf};
+use file_indexer::error::Result;
+use file_indexer::indexer::Indexer;
 
-struct FileEntry {
-    path: PathBuf,
-    size: u64,
-}
-
-fn index_files<P: AsRef<Path>>(root: P) -> Vec<FileEntry> {
-    let mut stack = Vec::new();
-    stack.push(root.as_ref().to_path_buf());
-
-    let mut files = Vec::with_capacity(128);
-
-    while let Some(current_path) = stack.pop() {
-        let entries = match fs::read_dir(&current_path) {
-            Ok(entries) => entries,
-            Err(_) => continue,
-        };
-        for entry in entries.flatten() {
-            let path = entry.path();
-            let file_type = match entry.file_type() {
-                Ok(ft) => ft,
-                Err(_) => continue,
-            };
-            if file_type.is_dir() {
-                stack.push(path)
-            } else if file_type.is_file() {
-                let metadata = match entry.metadata() {
-                    Ok(m) => m,
-                    Err(_) => continue,
-                };
-                files.push(FileEntry {
-                    path,
-                    size: metadata.len(),
-                });
-            }
-        }
-    }
-    files
-}
-
-fn main() {
+fn main() -> Result<()> {
     let root = std::env::args().nth(1).unwrap_or_else(|| ".".to_string());
-    let files = index_files(root);
+    let indexer = Indexer::new();
+    let files = indexer.index(root)?;
 
     println!("Indexed {} files", files.len());
+    println!("{}", "=".repeat(60));
+
     for file in files {
-        println!("{}: {} bytes", file.path.display(), file.size);
+        let hidden = if file.is_hidden { " [hidden]" } else { "" };
+        let executable = if file.is_executable { " [exec]" } else { "" };
+        let modified = file
+            .modified
+            .map(|t| format!(" (modified: {:?})", t))
+            .unwrap_or_default();
+
+        println!("{}{}{}{}", file, hidden, executable, modified);
     }
+
+    Ok(())
 }

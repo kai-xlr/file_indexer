@@ -4,11 +4,12 @@ A Rust-based file indexing utility that walks directory trees and collects file 
 
 ## Features
 
-- Recursive directory traversal
-- Respects `.gitignore` patterns
-- Captures file metadata (size, modification time, permissions)
-- Detects hidden and executable files
-- Error handling with detailed warnings
+- Recursive directory traversal with configurable depth
+- Respects `.gitignore` patterns automatically
+- Captures comprehensive file metadata (size, modification time, permissions)
+- Detects hidden and executable files (Unix support)
+- Robust error handling with detailed warnings
+- Modular architecture with reusable `Indexer` component
 
 ## Usage
 
