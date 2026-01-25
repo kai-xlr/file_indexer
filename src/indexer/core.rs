@@ -1,7 +1,8 @@
 use crate::error::Result;
 use crate::models::FileEntry;
 use ignore::WalkBuilder;
-use std::path::Path;
+use rayon::prelude::*;
+use std::path::{Path, PathBuf};
 
 pub struct Indexer {
     include_hidden: bool,
@@ -56,6 +57,40 @@ impl Indexer {
                 }
             }
         }
+        Ok(files)
+    }
+
+    pub fn index_parallel<P: AsRef<Path>>(&self, root: P) -> Result<Vec<FileEntry>> {
+        let mut builder = WalkBuilder::new(root.as_ref());
+        builder.hidden(!self.include_hidden);
+        builder.git_ignore(true);
+        builder.follow_links(self.follow_symlinks);
+
+        if let Some(depth) = self.max_depth {
+            builder.max_depth(Some(depth));
+        }
+
+        // Step 1: Collect file paths (serial)
+        let file_paths: Vec<PathBuf> = builder.build()
+            .filter_map(|result| result.ok())
+            .filter(|entry| entry.file_type().map_or(false, |ft| ft.is_file()))
+            .map(|entry| entry.path().to_path_buf())
+            .collect();
+
+        // Step 2: Process metadata in parallel
+        let files: Vec<FileEntry> = file_paths
+            .par_iter()
+            .map(|path| {
+                FileEntry::new(path.clone())
+                    .map_err(|e| {
+                        eprintln!("Warning: Failed to index {}: {}", path.display(), e);
+                    })
+                    .ok()
+            })
+            .filter(Option::is_some)
+            .map(Option::unwrap)
+            .collect();
+
         Ok(files)
     }
 }

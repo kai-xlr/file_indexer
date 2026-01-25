@@ -19,6 +19,9 @@ pub struct Cli {
 
     #[arg(short = 'L', long, help = "Follow symbolic links")]
     pub follow_symlinks: bool,
+
+    #[arg(short, long, help = "Use parallel processing")]
+    pub parallel: bool,
 }
 #[derive(ValueEnum, Debug, Clone)]
 pub enum OutputFormat {

@@ -1,4 +1,4 @@
-# file_indexer
+# File Indexer
 
 A Rust-based file indexing utility that walks directory trees and collects file metadata while respecting `.gitignore` rules.
 
@@ -11,6 +11,8 @@ A Rust-based file indexing utility that walks directory trees and collects file 
 - Captures comprehensive file metadata (size, modification time, permissions)
 - Detects hidden and executable files (Unix support)
 - Optional symlink following
+- **Parallel processing support** for improved performance on large directories
+- Progress indication for long-running operations
 - Robust error handling with detailed warnings
 - Modular architecture with reusable `Indexer` component
 
@@ -37,14 +39,21 @@ cargo run -- --format json
 
 # Combine options
 cargo run -- /path/to/directory --hidden --max-depth 2 --format json
+
+# Use parallel processing for faster indexing
+cargo run -- --parallel
+
+# Parallel processing with other options
+cargo run -- /path/to/directory --parallel --hidden --format json
 ```
 
 ## CLI Options
 
 - `--path` - Directory to index (defaults to current directory)
 - `--hidden` - Include hidden files and directories
-- `--max-depth` - Maximum recursion depth
+- `----max-depth` - Maximum recursion depth
 - `--follow-symlinks` - Follow symbolic links
+- `--parallel` - Use parallel processing for faster indexing
 - `--format` - Output format: `text` (default) or `json`
 
 ## Output Formats
@@ -69,6 +78,8 @@ Outputs structured JSON with all file metadata including:
 - `ignore` - For gitignore-aware directory walking
 - `serde` & `serde_json` - For JSON serialization
 - `thiserror` - For custom error types
+- `rayon` - For parallel data processing
+- `indicatif` - For progress indication
 
 ## Building
 

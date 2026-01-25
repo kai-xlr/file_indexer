@@ -18,7 +18,11 @@ fn main() -> Result<()> {
         indexer = indexer.with_follow_symlinks(true);
     }
 
-    let files = indexer.index(&root)?;
+    let files = if cli.parallel {
+        indexer.index_parallel(&root)?
+    } else {
+        indexer.index(&root)?
+    };
 
     match cli.format {
         file_indexer::cli::OutputFormat::Text => {
