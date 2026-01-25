@@ -1,1 +1,32 @@
-/target
+# Build artifacts
+/target/
+Cargo.lock
+
+# IDE files
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Backup files
+*.bak
+*.backup
+
+# Test output
+test_data/
+temp_files/
+
+# Documentation
+/book/
+
+# Profiling data
+*.prof
+perf.data
+
+# Rust specific
+**/*.rs.bk
+.DS_Store?
